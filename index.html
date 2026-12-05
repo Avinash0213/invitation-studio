@@ -1,0 +1,521 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Invitation Studio</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Allura&family=Cinzel:wght@400;500&family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500&family=Figtree:wght@400;500;600&family=Great+Vibes&family=Parisienne&family=Pinyon+Script&display=swap">
+<style>
+/* VOICE: formal, tender, celebratory — a stationer's studio
+   IDEA: a royal-garden wedding invite that plays like a film reel
+   PICTURE: the live animated invite itself, in a phone frame
+   COLOUR and TYPE: ivory paper, maroon accent, gold; Cormorant + Figtree
+   LAYOUT: player left (top on phones), editor column right */
+:root{color-scheme:light dark;--bg:light-dark(#f3ece1,#151110);--card:light-dark(#fffaf3,#1f1917);--ink:light-dark(#2a201b,#f0e7da);--mute:light-dark(#76675a,#ab9c8c);--line:light-dark(#e3d7c5,#3a2f29);--acc:light-dark(#7a1f2b,#eba0ab);--gold:light-dark(#9a7631,#d6b46a);--stage:light-dark(#2a1d1a,#0d0a09)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Figtree,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Cormorant Garamond",Georgia,serif;font-weight:500;line-height:1.05;text-wrap:balance;margin:0}
+button,input,select,textarea{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+header{padding:22px max(4vw,16px) 6px;display:flex;flex-wrap:wrap;align-items:baseline;gap:6px 18px}
+header h1{font-size:clamp(32px,5vw,46px)}
+header h1 i{color:var(--acc);font-style:italic}
+header p{margin:0;color:var(--mute);font-size:15px}
+.wrap{display:grid;grid-template-columns:minmax(0,440px) minmax(0,1fr);gap:clamp(18px,3vw,40px);padding:16px max(4vw,16px) 60px;max-width:1240px;margin:0 auto}
+.stage{position:sticky;top:12px;align-self:start;background:var(--stage);border-radius:28px;padding:18px 16px 16px;color:#f3e9dc}
+.screen{position:relative;width:100%;max-width:340px;margin:0 auto;aspect-ratio:9/16;border-radius:18px;overflow:hidden;background:#000;box-shadow:0 18px 40px #0008}
+.screen canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+.stage:fullscreen{display:grid;place-items:center;border-radius:0}
+.stage:fullscreen .screen{max-width:none;height:100vh;width:auto}
+.stage:fullscreen .ctl,.stage:fullscreen .chips,.stage:fullscreen .hint{display:none}
+.ctl{display:flex;align-items:center;gap:10px;margin:14px auto 0;max-width:340px}
+.ctl input[type=range]{flex:1;accent-color:#d6b46a;height:44px}
+.ctl .t{font-variant-numeric:tabular-nums;font-size:14px;white-space:nowrap;opacity:.8}
+.round{width:46px;height:46px;flex:none;border-radius:50%;border:0;background:#d6b46a;color:#2a1d1a;display:grid;place-items:center;cursor:pointer}
+.round svg{width:20px;height:20px}
+.chips{display:flex;gap:6px;overflow-x:auto;padding:10px 2px 4px;max-width:340px;margin:0 auto;scrollbar-width:thin}
+.chips button{flex:none;border:1px solid #ffffff30;background:#ffffff10;border-radius:99px;padding:8px 12px;font-size:13px;cursor:pointer;color:#f3e9dc;min-height:36px}
+.chips button.on{background:#d6b46a;color:#2a1d1a;border-color:#d6b46a}
+.acts{display:grid;grid-template-columns:1fr 1fr;gap:8px;max-width:340px;margin:12px auto 0}
+.btn{min-height:44px;border-radius:12px;border:1px solid var(--line);background:var(--card);padding:10px 14px;cursor:pointer;font-weight:500;font-size:15px}
+.stage .btn{background:#ffffff12;border-color:#ffffff26;color:#f3e9dc}
+.stage .btn.main{background:#f3e9dc;color:#2a1d1a;border-color:#f3e9dc;grid-column:1/-1}
+.btn:disabled{opacity:.5;cursor:default}
+.hint{font-size:13px;opacity:.72;text-align:center;margin:10px auto 0;max-width:340px}
+.mpill{display:flex;align-items:center;gap:10px;margin:12px auto 0;max-width:340px;width:100%;border:1px solid #ffffff30;background:#ffffff12;color:#f3e9dc;border-radius:99px;padding:8px 16px;min-height:44px;cursor:pointer;font-size:14px}
+.mpill span{flex:1;text-align:left;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-weight:500}.mpill small{opacity:.7}
+.note{display:none;margin:10px auto 0;max-width:340px;background:#d6b46a;color:#2a1d1a;border-radius:12px;padding:10px 12px;font-size:14px}
+.note.show{display:block}
+@media(max-width:860px){.wrap{grid-template-columns:minmax(0,1fr)}.stage{position:static}.screen{max-width:300px}}
+</style>
+<header>
+  <h1>Invitation <i>Studio</i></h1>
+  <p>Fill the details, pick the cards, watch it play — then download the video.</p>
+</header>
+<main class="wrap">
+<section class="stage" id="stage" aria-label="Invitation preview">
+  <div class="screen"><canvas id="cv" width="720" height="1280" aria-label="Animated invitation preview"></canvas></div>
+  <div class="ctl">
+    <button class="round" id="play" aria-label="Play"><svg viewBox="0 0 24 24"><path id="playIco" d="M7 4l13 8-13 8z" fill="currentColor"/></svg></button>
+    <input type="range" id="seek" min="0" max="100" step="0.01" value="0" aria-label="Timeline">
+    <span class="t" id="time">0:00 / 0:00</span>
+  </div>
+  <div class="chips" id="chips"></div>
+  <button type="button" class="mpill" data-open-music><svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor"><path d="M9 17.5V6.2l10-2v11.3a2.6 2.6 0 1 1-1.6-2.4V7.9L10.6 9.3v8.2A2.6 2.6 0 1 1 9 15.1z"/></svg><span id="mname">Add music</span><small>Change</small></button>
+  <div class="acts">
+    <button class="btn main" id="rec">Download video</button>
+    <button class="btn" id="png">Save this card (PNG)</button>
+    <button class="btn" id="full">Full screen</button>
+  </div>
+  <div class="note" id="note" role="status"></div>
+  <p class="hint">Tip: tap any card in the editor and the preview jumps to it.</p>
+</section>
+
+<style>
+.ed{display:grid;gap:14px;align-content:start}
+.ed>details{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:4px 18px}
+.ed>details>summary{cursor:pointer;list-style:none;display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:56px}
+.ed>details>summary::-webkit-details-marker{display:none}
+.ed>details>summary h2{font-size:28px}
+.ed>details>summary::after{content:"+";font-size:24px;color:var(--mute)}
+.ed>details[open]>summary::after{content:"–"}
+.body{padding:2px 0 18px;display:grid;gap:12px}
+.row{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}
+label{display:grid;gap:4px;font-size:14px;color:var(--mute)}
+input[type=text],select,textarea{width:100%;min-height:44px;border:1px solid var(--line);border-radius:10px;background:var(--bg);padding:9px 11px;font-size:16px;color:var(--ink)}
+textarea{min-height:76px;resize:vertical;line-height:1.4}
+input[type=color]{width:100%;height:44px;border:1px solid var(--line);border-radius:10px;background:var(--bg);padding:3px}
+.chk{display:flex;align-items:center;gap:10px;color:var(--ink);min-height:44px}
+.chk input{width:20px;height:20px;accent-color:var(--acc)}
+.list{display:grid;gap:10px}
+.cd{border:1px solid var(--line);border-radius:14px;background:var(--bg)}
+.cd>summary{list-style:none;cursor:pointer;display:flex;align-items:center;gap:10px;padding:8px 8px 8px 12px;min-height:56px}
+.cd>summary::-webkit-details-marker{display:none}
+.sw{width:14px;height:34px;border-radius:5px;flex:none}
+.cd .nm{flex:1;font-family:"Cormorant Garamond",serif;font-size:21px;font-weight:600;line-height:1.1}
+.cd .nm small{display:block;font:13px Figtree,sans-serif;color:var(--mute)}
+.ib{width:40px;height:40px;border-radius:10px;border:1px solid var(--line);background:var(--card);cursor:pointer;display:grid;place-items:center;flex:none;font-size:16px}
+.ib svg{width:16px;height:16px}
+.cd .body{padding:6px 12px 14px}
+.add{display:flex;flex-wrap:wrap;gap:8px}
+.add button{border:1px dashed var(--gold);background:transparent;border-radius:99px;padding:8px 14px;min-height:40px;cursor:pointer;font-size:14px;color:var(--ink)}
+.add button:hover{background:color-mix(in srgb,var(--gold) 14%,transparent)}
+.sub{font-size:14px;color:var(--mute);margin:0}
+.swrow{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px}
+.themes{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:8px}
+.themes button{border:2px solid transparent;border-radius:12px;padding:6px;background:var(--bg);cursor:pointer;display:grid;gap:4px;font-size:13px;color:var(--ink)}
+.themes button.on{border-color:var(--acc)}
+.themes i{display:block;height:44px;border-radius:8px}
+.file{position:relative;overflow:hidden}
+.file input{position:absolute;inset:0;opacity:0;cursor:pointer}
+</style>
+<section class="ed" id="ed">
+  <details open>
+    <summary><h2>The couple</h2></summary>
+    <div class="body">
+      <div class="row">
+        <label>Bride's name<input type="text" data-g="bride"></label>
+        <label>Groom's name<input type="text" data-g="groom"></label>
+      </div>
+      <div class="row">
+        <label>Monogram letters (blank = initials)<input type="text" data-g="mono" maxlength="4"></label>
+        <label>Hosting family<input type="text" data-g="family"></label>
+      </div>
+      <p class="sub">Sample names are filled in — replace them with your own.</p>
+    </div>
+  </details>
+
+  <details open>
+    <summary><h2>Cards</h2></summary>
+    <div class="body">
+      <p class="sub">Each card is one scene of the video. Open a card to edit it; reorder with the arrows.</p>
+      <div class="list" id="list"></div>
+      <h3 style="font-size:22px;margin-top:6px">Add a card</h3>
+      <div class="add" id="add"></div>
+    </div>
+  </details>
+
+  <details>
+    <summary><h2>Style &amp; music</h2></summary>
+    <div class="body">
+      <label>Colour theme (cover, blessings, closing)</label>
+      <div class="themes" id="themes"></div>
+      <div class="row">
+        <label>Card border<select data-s="frame">
+          <option value="zigzag">Zigzag (classic)</option><option value="scallop">Scalloped</option>
+          <option value="arch">Mughal arch</option><option value="double">Double line</option></select></label>
+        <label>Name lettering<select data-s="script">
+          <option>Great Vibes</option><option>Pinyon Script</option><option>Parisienne</option><option>Allura</option></select></label>
+      </div>
+      <div class="row">
+        <label>Seconds per card<select data-s="dur">
+          <option value="5">5 s</option><option value="6">6 s</option><option value="7">7 s</option><option value="8">8 s</option></select></label>
+        <label>Transition<select data-s="trans">
+          <option value="slide">Slide</option><option value="fade">Dissolve</option></select></label>
+      </div>
+      <label class="chk"><input type="checkbox" data-s="petals"> Falling petals and twinkling stars</label>
+      <button class="btn" type="button" data-open-music>Choose music…</button>
+    </div>
+  </details>
+
+  <details>
+    <summary><h2>Save &amp; reuse</h2></summary>
+    <div class="body">
+      <p class="sub">Your work is kept in this browser automatically. Export a design file to reuse it for another client or another device.</p>
+      <div class="row">
+        <button class="btn" type="button" id="exp">Export design (.json)</button>
+        <button class="btn file" type="button">Import design<input type="file" id="imp" accept=".json,application/json"></button>
+      </div>
+      <button class="btn" type="button" id="reset">Start over with the sample</button>
+    </div>
+  </details>
+</section>
+</main>
+
+<style>
+.sheet{position:fixed;inset:0;background:#0008;display:grid;align-items:end;justify-items:center;z-index:50}
+.sheet[hidden]{display:none}
+.sheetIn{width:min(560px,100%);max-height:90vh;overflow:auto;background:var(--card);color:var(--ink);border-radius:22px 22px 0 0;padding:8px 18px 22px;display:grid;gap:12px;box-shadow:0 -10px 40px #0005}
+@media(min-width:861px){.sheet{align-items:center}.sheetIn{border-radius:22px}}
+.grab{width:44px;height:5px;border-radius:9px;background:var(--line);margin:4px auto 0}
+.shh{display:flex;align-items:center;justify-content:space-between}.shh h2{font-size:30px}
+input[type=search]{width:100%;min-height:44px;border:1px solid var(--line);border-radius:99px;background:var(--bg);padding:9px 16px;font-size:16px;color:var(--ink)}
+.mcats{display:flex;gap:8px;overflow-x:auto;padding-bottom:2px}
+.mcats button{flex:none;border:1px solid var(--line);background:var(--bg);border-radius:99px;padding:7px 14px;min-height:38px;cursor:pointer;font-size:14px;color:var(--ink)}
+.mcats button.on{background:var(--ink);color:var(--card);border-color:var(--ink)}
+.mlist{display:grid;gap:4px}
+.mi{display:grid;grid-template-columns:56px minmax(0,1fr) auto auto;gap:12px;align-items:center;padding:8px;border-radius:14px}
+.mi.sel{background:color-mix(in srgb,var(--acc) 11%,transparent)}
+.cov{width:56px;height:56px;border-radius:12px;display:grid;place-items:center;color:#fff;box-shadow:inset 0 0 0 1px #ffffff30}
+.mt b{display:block;font-size:16px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.mt small{display:block;color:var(--mute);font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.use{min-height:38px;border-radius:99px;border:1px solid var(--acc);background:transparent;color:var(--acc);padding:0 14px;font-weight:600;cursor:pointer;font-size:14px}
+.mi.sel .use{background:var(--acc);color:var(--card)}
+.pv.wait svg{animation:spin 1s linear infinite}@keyframes spin{to{transform:rotate(360deg)}}
+.eq rect{animation:eq .9s ease-in-out infinite alternate;transform-origin:bottom;transform-box:fill-box}.eq rect:nth-child(2){animation-delay:.3s}.eq rect:nth-child(3){animation-delay:.6s}@keyframes eq{from{transform:scaleY(.3)}to{transform:scaleY(1)}}
+.up{border:1px dashed var(--gold);border-radius:16px;padding:12px;display:grid;gap:10px}
+.rng{display:grid;gap:4px;font-size:14px;color:var(--mute)}.rng input{width:100%;accent-color:var(--acc);height:36px}
+</style>
+<div class="sheet" id="sheet" hidden>
+ <div class="sheetIn" role="dialog" aria-modal="true" aria-label="Choose music">
+  <div class="grab"></div>
+  <div class="shh"><h2>Music</h2><button type="button" class="ib" id="shClose" aria-label="Close"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M6.4 5 12 10.6 17.6 5 19 6.4 13.4 12 19 17.6 17.6 19 12 13.4 6.4 19 5 17.6 10.6 12 5 6.4z"/></svg></button></div>
+  <input type="search" id="mq" placeholder="Search music" aria-label="Search music">
+  <div class="mcats" id="mcats"></div>
+  <div class="mlist" id="mlist"></div>
+  <div class="up">
+   <div class="mi" id="upRow" style="padding:0"><span class="cov" style="background:linear-gradient(135deg,#3a2f29,#9a7631)"><svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor"><path d="M9 17.5V6.2l10-2v11.3a2.6 2.6 0 1 1-1.6-2.4V7.9L10.6 9.3v8.2A2.6 2.6 0 1 1 9 15.1z"/></svg></span><div class="mt"><b id="upTitle">Your own song</b><small id="upSub">Upload an MP3 or any audio file</small></div><button type="button" class="ib pv" id="upPv" aria-label="Preview your song" hidden></button><button type="button" class="use file" style="position:relative;overflow:hidden" id="upBtn">Upload<input type="file" id="upFile" accept="audio/*" style="position:absolute;inset:0;opacity:0;cursor:pointer"></button></div>
+   <label class="rng" id="trimBox" hidden>Start the song from <b id="trimV">0:00</b><input type="range" id="trimR" min="0" max="60" step="1" value="0"></label>
+  </div>
+  <label class="rng">Music volume<input type="range" id="mvol" min="0" max="1" step="0.05"></label>
+  <button type="button" class="btn" id="mnone">No music</button>
+  <p class="sub">Every track here is an original piece composed for Invitation Studio, so it is free to use in your invites. Film songs can’t be bundled; upload your own if you have the rights.</p>
+ </div>
+</div>
+
+<script src="art.js"></script>
+<script src="music.js"></script>
+<script>
+{
+const W=720,H=1280,PX=40,PY=40,PW=640,PH=1200,CX=360,TR=0.9;
+const cv=document.getElementById('cv'),ctx=cv.getContext('2d');
+
+/* ---------- palettes & presets ---------- */
+const THEMES={
+ olive:{name:'Olive garden',frame:'#7b8a2c',panel:'#f7f2e6',ink:'#6a5140',script:'#c08a52'},
+ maroon:{name:'Royal maroon',frame:'#6e1423',panel:'#f8f0e6',ink:'#6b2a33',script:'#9a2c42'},
+ navy:{name:'Midnight',frame:'#1d2a48',panel:'#f5f0e6',ink:'#2b3654',script:'#a8823f'},
+ blush:{name:'Blush',frame:'#cf8f9b',panel:'#fcf4f0',ink:'#7a4352',script:'#b65a70'},
+ emerald:{name:'Emerald',frame:'#0f4d3f',panel:'#f5f0e2',ink:'#22463d',script:'#a8843a'},
+ mustard:{name:'Marigold',frame:'#d49a1c',panel:'#fbf5e6',ink:'#6b5320',script:'#c48a12'}
+};
+const PRE={
+ mehendi:{title:'Mehendi',tag:'Henna, hues and happy hearts.',scene:'swing',frame:'#56702b',panel:'#f6f2e2',ink:'#4b5a2a',script:'#5f7d2c',time:'4:00 pm onwards'},
+ haldi:{title:'Haldi',tag:'An afternoon of sunshine, laughter and endless yellow blooms.',scene:'haldi',frame:'#d99a1e',panel:'#fbf5e6',ink:'#6b5320',script:'#c9971f',time:'2:00 pm onwards'},
+ mayra:{title:'Mayra',tag:'Celebrating cherished traditions with love, laughter & blessings.',scene:'mayra',frame:'#6e1423',panel:'#f8f0e6',ink:'#7a2a35',script:'#8a2a3f',time:'9:00 am onwards'},
+ sangeet:{title:'Sangeet',tag:'An evening of celebration woven with music, joy & love!',scene:'night',frame:'#5a1220',panel:'#14203a',ink:'#e8e1d0',script:'#f4ecd8',dark:1,time:'7:30 pm onwards'},
+ cocktail:{title:'Cocktail',tag:'Raise a glass to love, laughter and happily ever after.',scene:'bar',frame:'#3a0f2a',panel:'#221428',ink:'#efe3d6',script:'#e9c98d',dark:1,time:'8:00 pm onwards'},
+ baraat:{title:'Baraat',tag:'Dhol, dance and the grandest arrival of all.',scene:'baraat',frame:'#c2501b',panel:'#fbf2e4',ink:'#7a3a18',script:'#c2501b',time:'5:00 pm onwards'},
+ wedding:{title:'Wedding',tag:'Two hearts, one beautiful beginning.',scene:'palace',frame:'#55693b',panel:'#f7f1e3',ink:'#2f4a6b',script:'#5d7a4a',time:'11:00 am onwards'},
+ pheras:{title:'Pheras',tag:'Seven sacred vows around the holy fire.',scene:'mandap',frame:'#9c1c1c',panel:'#fbf1e6',ink:'#7a1f1f',script:'#a8282a',time:'9:00 pm onwards'},
+ reception:{title:'Reception',tag:'An evening to celebrate the newlyweds.',scene:'stage',frame:'#0f3d3a',panel:'#f4efe4',ink:'#1f4a45',script:'#a8823c',time:'8:00 pm onwards'},
+ engagement:{title:'Engagement',tag:'A ring, a promise, a forever.',scene:'rings',frame:'#c98a96',panel:'#fbf1ef',ink:'#7a4352',script:'#b25a6e',time:'6:00 pm onwards'},
+ puja:{title:'Griha Shanti',tag:'Seeking blessings for a beautiful new journey.',scene:'puja',frame:'#b5651d',panel:'#fbf3e6',ink:'#6e3a14',script:'#b5651d',time:'10:00 am onwards'},
+ custom:{title:'Celebration',tag:'Join us for a little more joy.',scene:'garden',frame:'#7b8a2c',panel:'#f7f2e6',ink:'#5a4a38',script:'#a8823c',time:'7:00 pm onwards'}
+};
+const EXTRA={cover:'Cover',blessings:'Blessings',dress:'Dress code',venue:'Venue',closing:'Closing & RSVP'};
+
+function sample(){return{
+ info:{bride:'Riya',groom:'Arjun',mono:'',family:'The Mehtas'},
+ style:{theme:'olive',frame:'zigzag',script:'Great Vibes',dur:6,trans:'slide',petals:true,music:{kind:'track',id:'shehnai'},vol:.8,mstart:0},
+ cards:[
+  {type:'cover',dates:'28 & 29 November, 2026',venue:'The Lake Palace Gardens',city:'Udaipur'},
+  {type:'blessings',intro:'With the blessings of',elders:'Late Smt. Kamla & Sh. Ramesh Mehta\nSmt. Sunita & Sh. Vijay Kapoor',invite:'cordially invite you to celebrate the wedding of their beloved',brideOf:'D/O Dr. Neha and Dr. Amit Mehta',groomOf:'S/O Kavita and Rajiv Kapoor'},
+  ev('mayra','28th November 2026'),ev('haldi','28th November 2026'),ev('sangeet','28th November 2026'),ev('wedding','29th November 2026'),
+  {type:'closing',line:'Looking forward to celebrate with you!',notes:'We are blessed by your presence\nKindly, no gifts or flowers',rsvp:'Dr. Amit · 98765 43210'}
+ ]}}
+function ev(k,date){const p=PRE[k];return{type:'event',preset:k,title:p.title,tagline:p.tag,date:date||'28th November 2026',time:p.time,venue:'',frame:''}}
+function newCard(k){
+ if(PRE[k])return ev(k);
+ return{cover:{type:'cover',dates:'28 & 29 November, 2026',venue:'Venue name',city:'City'},
+ blessings:{type:'blessings',intro:'With the blessings of',elders:'Grandparents\nParents',invite:'cordially invite you to celebrate the wedding of their beloved',brideOf:'D/O ',groomOf:'S/O '},
+ dress:{type:'dress',title:'Dress Code',tagline:'Come dressed in the colours of celebration.',colors:['#f2c14e','#e8869a','#7fae5a','#f4ede0','#b8323f'],note:'Haldi: shades of yellow · Sangeet: Indo-western glam'},
+ venue:{type:'venue',title:'The Venue',name:'The Lake Palace Gardens',address:'Lake Pichola, Udaipur, Rajasthan',link:'Find us on Google Maps'},
+ closing:{type:'closing',line:'Looking forward to celebrate with you!',notes:'We are blessed by your presence',rsvp:'Name · Phone number'}}[k]}
+
+let S;try{S=JSON.parse(localStorage.getItem('inviteStudio1'))}catch(e){}
+if(!S||!Array.isArray(S.cards))S=sample();
+S.style=Object.assign(sample().style,S.style||{});
+
+function pal(c){
+ if(c.type==='event'){const p=PRE[c.preset]||PRE.custom;return Object.assign({},p,c.frame?{frame:c.frame}:{})}
+ return THEMES[S.style.theme]||THEMES.olive}
+function cardName(c){return c.type==='event'?(c.title||'Event'):EXTRA[c.type]}
+
+/* ---------- illustrations (art.js) ---------- */
+const rnd=s=>()=>(s=(s*16807)%2147483647)/2147483647;
+const SCN=window.ART.scenes,IMG={},BMP={};
+function img(k){if(BMP[k])return BMP[k];if(IMG[k]||!SCN[k])return null;const i=new Image();IMG[k]=i;i.onload=()=>{try{const c=document.createElement('canvas');c.width=i.naturalWidth;c.height=i.naturalHeight;c.getContext('2d').drawImage(i,0,0);BMP[k]=c}catch(e){BMP[k]=i}URL.revokeObjectURL(i.src);dirty=1};i.onerror=()=>{i._err=1};
+ setTimeout(()=>{i.src=URL.createObjectURL(new Blob([SCN[k]()],{type:'image/svg+xml'}))},0);return null}
+function ready(k){return BMP[k]||img(k)}
+function needed(){const s=new Set(['bird','vine']);for(const c of S.cards){if(c.type==='cover')s.add('gardenA');else if(c.type==='venue')s.add('venue');else if(c.type==='event')s.add((PRE[c.preset]||PRE.custom).scene);else s.add('gardenB')}return[...s]}
+
+/* ---------- drawing ---------- */
+const cl=v=>v<0?0:v>1?1:v,ez=p=>1-Math.pow(1-p,3),seg=(t,a,d)=>ez(cl((t-a)/d));
+function font(sz,fam,st=''){return`${st} ${sz}px "${fam}"`}
+function wrap(c,text,sz,fam,st,max){c.font=font(sz,fam,st);const out=[];for(const para of String(text||'').split('\n')){let line='';for(const w of para.split(' ')){const tr=line?line+' '+w:w;if(c.measureText(tr).width>max&&line){out.push(line);line=w}else line=tr}out.push(line)}return out}
+function T(c,s,x,y,o){if(!s)return;const a=o.a??1;if(a<=0)return;c.save();c.globalAlpha*=a;c.font=font(o.sz,o.f,o.st||'');c.fillStyle=o.c;c.textAlign='center';c.textBaseline='alphabetic';if('letterSpacing'in c)c.letterSpacing=(o.ls||0)+'px';
+ if(o.r!=null&&o.r<1){const w=c.measureText(s).width+60;c.beginPath();c.rect(x-w/2,y-o.sz*1.4,w*o.r,o.sz*2);c.clip()}c.fillText(s,x,y+(o.dy||0));c.restore()}
+function panelPath(st){const p=new Path2D(),x0=PX,y0=PY,x1=PX+PW,y1=PY+PH;
+ if(st==='arch'){p.moveTo(x0,y1);p.lineTo(x0,y0+250);p.bezierCurveTo(x0,y0+90,CX-150,y0+40,CX,y0);p.bezierCurveTo(CX+150,y0+40,x1,y0+90,x1,y0+250);p.lineTo(x1,y1);p.closePath()}else p.rect(x0,y0,PW,PH);return p}
+function frame(c,pp,stl){c.fillStyle=pp.frame;c.fillRect(0,0,W,H);
+ c.strokeStyle='rgba(255,255,255,.22)';c.lineWidth=2;c.strokeRect(13,13,W-26,H-26);
+ const path=panelPath(stl);
+ if(pp.dark){const g=c.createLinearGradient(0,PY,0,PY+PH);g.addColorStop(0,pp.panel);g.addColorStop(1,shade(pp.panel,-12));c.fillStyle=g}else c.fillStyle=pp.panel;c.fill(path);
+ c.fillStyle=pp.dark?pp.panel:pp.panel;
+ if(stl==='zigzag'||stl==='scallop'){const z=16,h=10;c.beginPath();
+  for(let x=PX;x<PX+PW;x+=z){if(stl==='zigzag'){c.moveTo(x,PY);c.lineTo(x+z/2,PY-h);c.lineTo(x+z,PY);c.moveTo(x,PY+PH);c.lineTo(x+z/2,PY+PH+h);c.lineTo(x+z,PY+PH)}else{c.moveTo(x,PY);c.arc(x+z/2,PY,z/2,Math.PI,0);c.moveTo(x,PY+PH);c.arc(x+z/2,PY+PH,z/2,0,Math.PI)}}
+  for(let y=PY;y<PY+PH;y+=z){if(stl==='zigzag'){c.moveTo(PX,y);c.lineTo(PX-h,y+z/2);c.lineTo(PX,y+z);c.moveTo(PX+PW,y);c.lineTo(PX+PW+h,y+z/2);c.lineTo(PX+PW,y+z)}else{c.moveTo(PX,y);c.arc(PX,y+z/2,z/2,-Math.PI/2,Math.PI/2,true);c.moveTo(PX+PW,y);c.arc(PX+PW,y+z/2,z/2,-Math.PI/2,Math.PI/2)}}c.fill()}
+ c.save();c.strokeStyle=pp.dark?'rgba(214,180,106,.55)':hexA(pp.frame,.45);c.lineWidth=1.5;
+ if(stl==='double'){c.strokeRect(PX+10,PY+10,PW-20,PH-20);c.lineWidth=4;c.strokeRect(PX+18,PY+18,PW-36,PH-36)}else if(stl==='arch'){c.translate(CX,PY+PH);c.scale(.96,.985);c.translate(-CX,-(PY+PH));c.stroke(path)}else c.strokeRect(PX+12,PY+12,PW-24,PH-24);c.restore();return path}
+function shade(hex,amt){const n=parseInt(hex.slice(1),16);const f=v=>Math.max(0,Math.min(255,v+amt));return`rgb(${f(n>>16)},${f(n>>8&255)},${f(n&255)})`}
+function hexA(hex,a){const n=parseInt(hex.slice(1),16);return`rgba(${n>>16},${n>>8&255},${n&255},${a})`}
+function pic(c,k,x,y,w,h,a,dy=0,blur=0){const i=ready(k);if(!i||a<=0)return;c.save();c.globalAlpha*=a;if(blur>0.3&&'filter'in c)c.filter=`blur(${blur}px)`;c.drawImage(i,x,y+dy,w,h);c.restore()}
+function petals(c,t,pp){if(!S.style.petals)return;const R=rnd(77);
+ for(let i=0;i<16;i++){const sp=40+R()*50,ph=R(),x0=PX+R()*PW,sz=4+R()*4;
+  if(pp.dark){const tw=.4+.6*Math.abs(Math.sin(t*1.7+i));c.globalAlpha=tw*.9;c.fillStyle='#fff6d8';c.beginPath();c.arc(x0,PY+40+R()*360,sz*.35,0,7);c.fill();continue}
+  const y=PY+((t*sp+ph*1300)%1300)-40,x=x0+Math.sin(t*.9+i)*26;c.save();c.translate(x,y);c.rotate(t+i);c.globalAlpha=.75;c.fillStyle=i%3?'#e7849a':'#f2b8c4';c.beginPath();c.ellipse(0,0,sz,sz*.55,0,0,7);c.fill();c.restore()}c.globalAlpha=1}
+function mono(){const m=(S.info.mono||((S.info.bride||' ')[0]+(S.info.groom||' ')[0])).trim().toUpperCase();return m}
+function sf(){return S.style.script}
+const SER='Cormorant Garamond',CAP='Cinzel';
+
+function drawCard(c,card,t){const pp=pal(card),stl=S.style.frame;const path=frame(c,pp,stl);c.save();c.clip(path);
+ const ink=pp.ink,scr=pp.script;
+ if(card.type==='cover'){
+  pic(c,'gardenA',PX,PY+PH-520,640,520,seg(t,0,1.3),(1-seg(t,0,1.3))*40);
+  pic(c,'vine',PX+PW-300,PY,300,300,seg(t,.3,1.2),-(1-seg(t,.3,1.2))*40);
+  pic(c,'bird',PX+PW-170,PY+150+Math.sin(t*2)*4,60,44,seg(t,.8,.8));
+  const m=mono(),r=seg(t,.9,1.2);
+  if(m.length>1){T(c,m[0],CX-28,350,{sz:118,f:sf(),c:ink,r,a:r});T(c,m.slice(1),CX+30,380,{sz:118,f:sf(),c:ink,r,a:r})}else T(c,m,CX,370,{sz:118,f:sf(),c:ink,r,a:r});
+  T(c,S.info.bride,CX,540,{sz:96,f:sf(),c:scr,r:seg(t,1.6,1.1)});T(c,'AND',CX,592,{sz:20,f:CAP,c:ink,ls:4,a:seg(t,2.2,.6)});T(c,S.info.groom,CX,676,{sz:96,f:sf(),c:scr,r:seg(t,2.4,1.1)});
+  T(c,(card.dates||'').toUpperCase(),CX,800,{sz:25,f:CAP,c:ink,ls:2,a:seg(t,3.1,.8)});T(c,(card.venue||'').toUpperCase(),CX,846,{sz:22,f:CAP,c:ink,ls:2,a:seg(t,3.4,.8)});T(c,(card.city||'').toUpperCase(),CX,880,{sz:22,f:CAP,c:ink,ls:2,a:seg(t,3.5,.8)})}
+ else if(card.type==='blessings'||card.type==='closing'||card.type==='dress'){
+  pic(c,'gardenB',PX,PY+PH-400,640,400,seg(t,0,1.2),(1-seg(t,0,1.2))*30);{const vs=card.type==='dress'?200:300;pic(c,'vine',PX+PW-vs,PY,vs,vs,seg(t,.2,1.1),-(1-seg(t,.2,1.1))*30)}if(card.type!=='dress')pic(c,'bird',PX+PW-170,PY+150+Math.sin(t*2)*4,60,44,seg(t,.6,.8));
+  if(card.type==='blessings'){let y=250,k=.4;const step=()=>(k+=.25);
+   T(c,card.intro,CX,y,{sz:32,f:SER,st:'italic',c:ink,a:seg(t,k,.7)});y+=52;
+   for(const l of wrap(c,(card.elders||'').toUpperCase(),19,CAP,'',540)){T(c,l,CX,y,{sz:19,f:CAP,c:ink,ls:1,a:seg(t,step(),.7)});y+=32}y+=18;
+   for(const l of wrap(c,card.invite,30,SER,'italic',520)){T(c,l,CX,y,{sz:30,f:SER,st:'italic',c:ink,a:seg(t,step(),.7)});y+=38}y+=70;
+   T(c,S.info.bride,CX,y,{sz:84,f:sf(),c:scr,r:seg(t,step()+.2,1)});y+=48;T(c,card.brideOf,CX,y,{sz:28,f:SER,c:ink,a:seg(t,step()+.4,.7)});y+=50;
+   T(c,'with',CX,y,{sz:24,f:SER,st:'italic',c:ink,a:seg(t,step()+.4,.7)});y+=76;T(c,S.info.groom,CX,y,{sz:84,f:sf(),c:scr,r:seg(t,step()+.4,1)});y+=48;T(c,card.groomOf,CX,y,{sz:28,f:SER,c:ink,a:seg(t,step()+.5,.7)})}
+  else if(card.type==='closing'){let y=470;for(const l of wrap(c,card.line,60,sf(),'',560)){T(c,l,CX,y,{sz:60,f:sf(),c:scr,r:seg(t,.6,1.3)});y+=66}
+   T(c,S.info.family,CX,y+6,{sz:40,f:SER,st:'',c:scr,a:seg(t,1.6,.8)});y+=80;
+   for(const l of wrap(c,card.notes,28,SER,'',540)){T(c,l,CX,y,{sz:28,f:SER,c:ink,a:seg(t,2.1,.8)});y+=36}y+=44;
+   if(card.rsvp){T(c,'RSVP',CX,y,{sz:22,f:CAP,c:ink,ls:4,a:seg(t,2.6,.8)});y+=40;for(const l of wrap(c,card.rsvp,28,SER,'',540)){T(c,l,CX,y,{sz:28,f:SER,c:scr,a:seg(t,2.9,.8)});y+=36}}}
+  else{T(c,card.title,CX,250,{sz:100,f:sf(),c:scr,r:seg(t,.3,1.3)});let y=320;for(const l of wrap(c,card.tagline,30,SER,'italic',520)){T(c,l,CX,y,{sz:30,f:SER,st:'italic',c:ink,a:seg(t,1,.8)});y+=38}
+   const cols=(card.colors||[]).filter(Boolean),n=cols.length,gap=112,sx=CX-(n-1)*gap/2;cols.forEach((col,i)=>{const p=seg(t,1.5+i*.18,.6);if(p<=0)return;c.save();c.translate(sx+i*gap,y+90);c.scale(p,p);c.fillStyle=col;c.beginPath();c.arc(0,0,42,0,7);c.fill();c.strokeStyle='#c9a25a';c.lineWidth=3;c.beginPath();c.arc(0,0,48,0,7);c.stroke();c.restore()});
+   y+=210;for(const l of wrap(c,card.note,28,SER,'',540)){T(c,l,CX,y,{sz:28,f:SER,c:ink,a:seg(t,2.6,.8)});y+=38}}}
+ else if(card.type==='venue'){T(c,card.title,CX,200,{sz:100,f:sf(),c:scr,r:seg(t,.3,1.3)});pic(c,'venue',PX,250,640,500,seg(t,.7,1.4),(1-seg(t,.7,1.4))*30);
+  let y=830;for(const l of wrap(c,card.name,40,SER,'',560)){T(c,l,CX,y,{sz:40,f:SER,c:ink,a:seg(t,1.8,.8)});y+=46}y+=6;for(const l of wrap(c,card.address,28,SER,'italic',540)){T(c,l,CX,y,{sz:28,f:SER,st:'italic',c:ink,a:seg(t,2.2,.8)});y+=36}y+=40;T(c,(card.link||'').toUpperCase(),CX,y,{sz:19,f:CAP,c:scr,ls:3,a:seg(t,2.7,.8)})}
+ else{const p=PRE[card.preset]||PRE.custom;T(c,card.title,CX,210,{sz:104,f:sf(),c:scr,r:seg(t,.3,1.4)});let y=272;const tl=wrap(c,card.tagline,29,SER,'italic',500);for(const l of tl){T(c,l,CX,y,{sz:29,f:SER,st:'italic',c:ink,a:seg(t,1,.8)});y+=37}
+  const sy=Math.max(330,y+6),sp=seg(t,.5,1.8);pic(c,p.scene,PX,sy,640,500,sp,(1-sp)*24,(1-sp)*10);
+  let dy=sy+580;T(c,card.date,CX,dy,{sz:34,f:SER,c:ink,a:seg(t,1.8,.8)});T(c,card.time,CX,dy+44,{sz:29,f:SER,c:ink,a:seg(t,2,.8)});
+  if(card.venue)for(const l of wrap(c,card.venue.toUpperCase(),19,CAP,'',520)){dy+=40;T(c,l,CX,dy+48,{sz:19,f:CAP,c:ink,ls:2,a:seg(t,2.3,.8)})}}
+ petals(c,t,pp);c.restore()}
+
+/* ---------- timeline & player ---------- */
+let starts=[],durs=[],total=0;
+function timeline(){const d=+S.style.dur||6;durs=S.cards.map(c=>c.type==='cover'?d+1:d);starts=[];total=0;for(const x of durs){starts.push(total);total+=x}seekEl.max=Math.max(total,.1)}
+function render(c,Tm){c.save();c.clearRect(0,0,W,H);const n=S.cards.length;if(!n){c.fillStyle='#2a1d1a';c.fillRect(0,0,W,H);c.restore();return}
+ let i=0;while(i<n-1&&Tm>=starts[i+1])i++;const lt=Tm-starts[i];
+ if(i<n-1&&lt>durs[i]-TR){const p=ez((lt-(durs[i]-TR))/TR);
+  if(S.style.trans==='fade'){drawCard(c,S.cards[i],lt);c.globalAlpha=p;drawCard(c,S.cards[i+1],0);c.globalAlpha=1}
+  else{c.save();c.translate(-p*W,0);drawCard(c,S.cards[i],lt);c.restore();c.save();c.translate((1-p)*W,0);drawCard(c,S.cards[i+1],0);c.restore()}}
+ else drawCard(c,S.cards[i],lt);c.restore();return i}
+const seekEl=document.getElementById('seek'),timeEl=document.getElementById('time'),playBtn=document.getElementById('play'),ico=document.getElementById('playIco'),chipsEl=document.getElementById('chips');
+let Tm=0,playing=false,last=0,dirty=1,rec=null,curIdx=-1;
+const fmt=s=>`${Math.floor(s/60)}:${String(Math.floor(s%60)).padStart(2,'0')}`;
+function setPlay(v){playing=v;ico.setAttribute('d',v?'M6 4h4v16H6zM14 4h4v16h-4z':'M7 4l13 8-13 8z');playBtn.setAttribute('aria-label',v?'Pause':'Play');if(v)musicStart();else musicStop()}
+function frameLoop(now){const dt=Math.min(.1,(now-last)/1000);last=now;
+ if(playing){Tm+=dt;if(Tm>=total){if(rec){Tm=total;stopRec()}else{Tm=0;musicStart()}}dirty=1}
+ if(dirty){const i=render(ctx,Math.min(Tm,total-.001));dirty=0;seekEl.value=Tm;timeEl.textContent=`${fmt(Tm)} / ${fmt(total)}`;if(i!==curIdx){curIdx=i;[...chipsEl.children].forEach((b,k)=>b.classList.toggle('on',k===i))}if(rec)note(`Recording… ${fmt(Tm)} of ${fmt(total)} — keep this tab open.`)}
+ requestAnimationFrame(frameLoop)}
+function jump(i,hold=true){if(i<0||i>=S.cards.length)return;setPlay(false);Tm=starts[i]+(hold?Math.min(durs[i]-TR-.05,4.6):0);dirty=1}
+playBtn.onclick=()=>{if(rec)return;ac();if(Tm>=total-.05)Tm=0;setPlay(!playing)};
+seekEl.oninput=()=>{if(rec)return;Tm=+seekEl.value;dirty=1;if(playing)musicStart()};
+function chips(){chipsEl.innerHTML=S.cards.map((c,i)=>`<button type="button" data-j="${i}">${esc(cardName(c))}</button>`).join('');curIdx=-1}
+chipsEl.onclick=e=>{const b=e.target.closest('[data-j]');if(b){jump(+b.dataset.j,false);setPlay(true)}};
+
+/* ---------- editor ---------- */
+const esc=s=>String(s??'').replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
+const listEl=document.getElementById('list');let openIdx=0;
+const tx=(i,f,l,v,ta)=>`<label>${l}${ta?`<textarea data-i="${i}" data-f="${f}">${esc(v)}</textarea>`:`<input type="text" data-i="${i}" data-f="${f}" value="${esc(v)}">`}</label>`;
+function fields(c,i){
+ if(c.type==='cover')return`<div class="row">${tx(i,'dates','Dates',c.dates)}${tx(i,'city','City',c.city)}</div>${tx(i,'venue','Venue',c.venue)}<p class="sub">Names and monogram come from “The couple”.</p>`;
+ if(c.type==='blessings')return tx(i,'intro','Opening line',c.intro)+tx(i,'elders','Blessings of (one family per line)',c.elders,1)+tx(i,'invite','Invitation line',c.invite,1)+`<div class="row">${tx(i,'brideOf','Under bride’s name',c.brideOf)}${tx(i,'groomOf','Under groom’s name',c.groomOf)}</div>`;
+ if(c.type==='closing')return tx(i,'line','Closing line',c.line)+tx(i,'notes','Notes (one per line)',c.notes,1)+tx(i,'rsvp','RSVP contacts (one per line, blank to hide)',c.rsvp,1);
+ if(c.type==='dress')return tx(i,'title','Heading',c.title)+tx(i,'tagline','Line under heading',c.tagline)+`<label>Colour palette</label><div class="swrow">${[0,1,2,3,4].map(k=>`<input type="color" aria-label="Colour ${k+1}" data-i="${i}" data-f="color${k}" value="${esc((c.colors||[])[k]||'#ffffff')}">`).join('')}</div>`+tx(i,'note','Note',c.note,1);
+ if(c.type==='venue')return tx(i,'title','Heading',c.title)+tx(i,'name','Venue name',c.name)+tx(i,'address','Address',c.address,1)+tx(i,'link','Small line at bottom (e.g. map hint)',c.link);
+ const p=PRE[c.preset]||PRE.custom;return`<label>Ceremony style<select data-i="${i}" data-f="preset">${Object.keys(PRE).map(k=>`<option value="${k}" ${k===c.preset?'selected':''}>${PRE[k].title}${k==='custom'?' (your own)':''}</option>`).join('')}</select></label>`+`<div class="row">${tx(i,'title','Title',c.title)}<label>Border colour<input type="color" data-i="${i}" data-f="frame" value="${esc(c.frame||p.frame)}"></label></div>`+tx(i,'tagline','Tagline',c.tagline,1)+`<div class="row">${tx(i,'date','Date',c.date)}${tx(i,'time','Time',c.time)}</div>`+tx(i,'venue','Venue (optional)',c.venue)}
+const I={up:'<path d="M12 5l-7 8h14z"/>',down:'<path d="M12 19l7-8H5z"/>',dup:'<path d="M8 8h11v11H8zM5 5h11v2H7v9H5z"/>',del:'<path d="M6 7h12l-1 13H7zM9 4h6v2H9z"/>'};
+const ib=(a,i,l)=>`<button type="button" class="ib" data-act="${a}" data-i="${i}" aria-label="${l}"><svg viewBox="0 0 24 24" fill="currentColor">${I[a]}</svg></button>`;
+function renderList(){listEl.innerHTML=S.cards.map((c,i)=>`<details class="cd" data-k="${i}" ${i===openIdx?'open':''}><summary><span class="sw" style="background:${esc(pal(c).frame)}"></span><span class="nm">${esc(cardName(c))}<small>Card ${i+1} · ${c.type==='event'?esc(c.date||''):esc(EXTRA[c.type])}</small></span>${ib('up',i,'Move up')}${ib('down',i,'Move down')}${ib('dup',i,'Duplicate')}${ib('del',i,'Delete')}</summary><div class="body">${fields(c,i)}</div></details>`).join('')||'<p class="sub">No cards yet — add one below.</p>';chips();timeline();needed().forEach(img)}
+document.getElementById('add').innerHTML=[...Object.keys(PRE).map(k=>[k,PRE[k].title]),...Object.entries(EXTRA)].map(([k,l])=>`<button type="button" data-add="${k}">+ ${esc(l)}</button>`).join('');
+const themesEl=document.getElementById('themes');
+function renderThemes(){themesEl.innerHTML=Object.entries(THEMES).map(([k,t])=>`<button type="button" data-th="${k}" class="${k===S.style.theme?'on':''}"><i style="background:linear-gradient(90deg,${t.frame} 0 34%,${t.panel} 34% 72%,${t.script} 72%)"></i>${t.name}</button>`).join('')}
+let saveT;function save(){clearTimeout(saveT);saveT=setTimeout(()=>{try{localStorage.setItem('inviteStudio1',JSON.stringify(S))}catch(e){}},300)}
+function fill(){document.querySelectorAll('[data-g]').forEach(el=>el.value=S.info[el.dataset.g]||'');document.querySelectorAll('[data-s]').forEach(el=>{const v=S.style[el.dataset.s];if(el.type==='checkbox')el.checked=!!v;else el.value=String(v)});renderThemes();renderList()}
+const ed=document.getElementById('ed');
+ed.addEventListener('input',e=>{const el=e.target,d=el.dataset;
+ if(d.g!=null){S.info[d.g]=el.value;chips();dirty=1}
+ else if(d.s!=null){S.style[d.s]=el.type==='checkbox'?el.checked:d.s==='dur'?+el.value:el.value;timeline();dirty=1}
+ else if(d.i!=null){const i=+d.i,c=S.cards[i];
+  if(d.f==='preset'){const p=PRE[el.value];Object.assign(c,{preset:el.value,title:p.title,tagline:p.tag,time:p.time,frame:''});openIdx=i;renderList()}
+  else if(d.f.startsWith('color')){c.colors=c.colors||[];c.colors[+d.f.slice(5)]=el.value}
+  else{c[d.f]=el.value;if(d.f==='title'){chips();const s=el.closest('details').querySelector('.nm');s.firstChild.textContent=cardName(c)}if(d.f==='frame')el.closest('details').querySelector('.sw').style.background=el.value}
+  jump(i)}else return;save()});
+ed.addEventListener('click',e=>{const a=e.target.closest('[data-act]'),ad=e.target.closest('[data-add]'),th=e.target.closest('[data-th]');
+ if(a){e.preventDefault();const i=+a.dataset.i,cs=S.cards;
+  if(a.dataset.act==='up'&&i>0){[cs[i-1],cs[i]]=[cs[i],cs[i-1]];openIdx=i-1}
+  else if(a.dataset.act==='down'&&i<cs.length-1){[cs[i+1],cs[i]]=[cs[i],cs[i+1]];openIdx=i+1}
+  else if(a.dataset.act==='dup'){cs.splice(i+1,0,JSON.parse(JSON.stringify(cs[i])));openIdx=i+1}
+  else if(a.dataset.act==='del'){undo={c:cs[i],i};cs.splice(i,1);openIdx=-1;note(`Removed “${cardName(undo.c)}”. <button class="btn" id="undo" style="margin-left:6px;min-height:34px;padding:4px 10px;background:#2a1d1a;color:#f3e9dc">Undo</button>`,1)}
+  renderList();save();jump(Math.min(openIdx<0?i:openIdx,S.cards.length-1));return}
+ if(ad){const k=ad.dataset.add,c=newCard(k);let at=S.cards.length;if(k==='cover')at=0;else if(k!=='closing'){const ci=S.cards.findIndex(x=>x.type==='closing');if(ci>=0)at=ci}S.cards.splice(at,0,c);openIdx=at;renderList();save();jump(at);listEl.children[at]?.scrollIntoView({block:'nearest',behavior:'smooth'});return}
+ if(th){S.style.theme=th.dataset.th;renderThemes();renderList();save();dirty=1}});
+let userT=0;listEl.addEventListener('click',e=>{if(e.target.closest('summary')&&!e.target.closest('[data-act]'))userT=1},true);
+listEl.addEventListener('toggle',e=>{const d=e.target;if(!userT||!d.open)return;userT=0;openIdx=+d.dataset.k;jump(openIdx)},true);
+let undo=null;const noteEl=document.getElementById('note');let noteT;
+function note(h,html){noteEl.classList.add('show');if(html)noteEl.innerHTML=h;else noteEl.textContent=h;clearTimeout(noteT);if(!rec&&!busy)noteT=setTimeout(()=>noteEl.classList.remove('show'),7000)}
+noteEl.onclick=e=>{if(e.target.id==='undo'&&undo){S.cards.splice(undo.i,0,undo.c);openIdx=undo.i;undo=null;renderList();save();jump(openIdx);noteEl.classList.remove('show')}};
+
+/* ---------- music ---------- */
+/* ---------- music ---------- */
+const MU=window.MUSIC,BUF={};let actx=null,mOut=null,curSrc=null,curGain=null,prev=null,prevId=null,prevWait=null,upBuf=null,mtoken=0;
+function ac(){try{if(!actx){actx=new(window.AudioContext||window.webkitAudioContext)();mOut=actx.createGain();mOut.connect(actx.destination)}if(actx.state==='suspended')actx.resume().catch(()=>{})}catch(e){}return actx}
+const fullLen=()=>Math.ceil(total)+1;
+function trackBuf(id,secs=fullLen()){const k=id+':'+secs;return BUF[k]||(BUF[k]=MU.render(id,secs).catch(e=>{delete BUF[k];throw e}))}
+function musicStop(){mtoken++;if(curSrc){try{curSrc.stop()}catch(e){}curSrc=null}}
+let gest=false;['pointerdown','keydown'].forEach(ev=>document.addEventListener(ev,()=>{if(gest)return;gest=true;ac();if(playing)musicStart()},{capture:true}));
+async function musicStart(){musicStop();const m=S.style.music;if(!m||!playing||!gest||!ac())return;const tok=mtoken;let buf,off;
+ if(m.kind==='upload'){if(!upBuf)return;buf=upBuf;off=((S.style.mstart||0)+Tm)%buf.duration}
+ else{const pr=trackBuf(m.id);let ok=false;pr.then(()=>ok=true,()=>{});await new Promise(r=>setTimeout(r,40));if(!ok&&!rec)note('Composing your music…');try{buf=await pr}catch(e){return}if(tok!==mtoken||!playing)return;off=Tm}
+ if(off>=buf.duration-.05)return;stopPreview();const src=actx.createBufferSource(),g=actx.createGain();src.buffer=buf;src.loop=m.kind==='upload';g.gain.value=S.style.vol??.8;src.connect(g);g.connect(mOut);src.start(0,off);curSrc=src;curGain=g}
+const PLAY='<svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5l11 7-11 7z"/></svg>',PAUSE='<svg class="eq" viewBox="0 0 24 24" fill="currentColor"><rect x="5" y="5" width="3.4" height="14" rx="1"/><rect x="10.3" y="5" width="3.4" height="14" rx="1"/><rect x="15.6" y="5" width="3.4" height="14" rx="1"/></svg>',WAIT='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M12 3a9 9 0 1 0 9 9" stroke-linecap="round"/></svg>';
+const CATS=['For you','Wedding','Romantic','Traditional','Festive','Dance','Calm'];let mcat='For you';
+const sheet=document.getElementById('sheet'),mlist=document.getElementById('mlist'),mcats=document.getElementById('mcats'),mq=document.getElementById('mq'),mvol=document.getElementById('mvol'),trimBox=document.getElementById('trimBox'),trimR=document.getElementById('trimR'),upPv=document.getElementById('upPv');
+function pvIcon(id){return prevWait===id?WAIT:prevId===id?PAUSE:PLAY}
+function renderMusic(){const sel=S.style.music,q=mq.value.trim().toLowerCase();
+ mcats.innerHTML=CATS.map(c=>`<button type="button" data-cat="${c}" class="${c===mcat?'on':''}">${c}</button>`).join('');
+ const list=MU.tracks.filter(t=>(mcat==='For you'||t.cat.includes(mcat))&&(!q||(t.title+' '+t.sub+' '+t.cat.join(' ')).toLowerCase().includes(q)));
+ mlist.innerHTML=list.map(t=>{const on=sel&&sel.kind==='track'&&sel.id===t.id;return`<div class="mi ${on?'sel':''}"><span class="cov" style="background:linear-gradient(135deg,${t.c[0]},${t.c[1]})">${'<svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor"><path d="M9 17.5V6.2l10-2v11.3a2.6 2.6 0 1 1-1.6-2.4V7.9L10.6 9.3v8.2A2.6 2.6 0 1 1 9 15.1z"/></svg>'}</span><div class="mt"><b>${esc(t.title)}</b><small>${esc(t.sub)}</small><small>${t.cat.join(' · ')} · ${t.bpm} bpm</small></div><button type="button" class="ib pv ${prevWait===t.id?'wait':''}" data-pv="${t.id}" aria-label="Preview ${esc(t.title)}">${pvIcon(t.id)}</button><button type="button" class="use" data-use="${t.id}">${on?'Selected':'Use'}</button></div>`}).join('')||'<p class="sub">No tracks match that search.</p>';
+ const isUp=sel&&sel.kind==='upload';document.getElementById('upRow').classList.toggle('sel',!!(isUp&&upBuf));
+ document.getElementById('upTitle').textContent=isUp?sel.name:'Your own song';document.getElementById('upSub').textContent=isUp?(upBuf?`${fmt(upBuf.duration)} long · tap Use again to replace`:'Upload it again to use it on this visit'):'Upload an MP3 or any audio file';
+ upPv.hidden=!upBuf;upPv.innerHTML=pvIcon('up');upPv.classList.toggle('wait',prevWait==='up');trimBox.hidden=!(isUp&&upBuf);if(upBuf){trimR.max=Math.max(0,Math.floor(upBuf.duration-3));trimR.value=S.style.mstart||0;document.getElementById('trimV').textContent=fmt(+trimR.value)}
+ mvol.value=S.style.vol??.8;updPill()}
+function updPill(){const m=S.style.music;document.getElementById('mname').textContent=!m?'Add music':m.kind==='upload'?m.name:(MU.tracks.find(t=>t.id===m.id)||{}).title||'Music'}
+function stopPreview(){if(prev){try{prev.stop()}catch(e){}prev=null}prevId=null;prevWait=null}
+async function preview(id){ac();if(prevId===id||prevWait===id){stopPreview();renderMusic();return}stopPreview();setPlay(false);prevWait=id;renderMusic();
+ let buf,off=0;try{if(id==='up'){buf=upBuf;off=S.style.mstart||0}else buf=await trackBuf(id,24)}catch(e){prevWait=null;renderMusic();note('Could not play this track here.');return}
+ if(prevWait!==id)return;const src=actx.createBufferSource(),g=actx.createGain();src.buffer=buf;g.gain.value=S.style.vol??.8;src.connect(g);g.connect(actx.destination);src.onended=()=>{if(prev===src){prev=null;prevId=null;renderMusic()}};src.start(0,off);prev=src;prevId=id;prevWait=null;renderMusic()}
+function openSheet(){renderMusic();sheet.hidden=false;document.getElementById('shClose').focus()}
+function closeSheet(){stopPreview();sheet.hidden=true}
+document.addEventListener('click',e=>{if(e.target.closest('[data-open-music]')){e.preventDefault();ac();openSheet()}});
+document.getElementById('shClose').onclick=closeSheet;sheet.addEventListener('click',e=>{if(e.target===sheet)closeSheet()});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!sheet.hidden)closeSheet()});
+mcats.onclick=e=>{const b=e.target.closest('[data-cat]');if(b){mcat=b.dataset.cat;renderMusic()}};mq.oninput=renderMusic;
+mlist.onclick=e=>{const pv=e.target.closest('[data-pv]'),u=e.target.closest('[data-use]');if(pv)preview(pv.dataset.pv);else if(u){S.style.music={kind:'track',id:u.dataset.use};save();stopPreview();trackBuf(u.dataset.use);renderMusic();closeSheet();Tm=0;dirty=1;setPlay(true);note('Music added — playing from the start.')}};
+upPv.onclick=()=>preview('up');
+document.getElementById('upFile').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;ac();try{upBuf=await actx.decodeAudioData(await f.arrayBuffer());S.style.music={kind:'upload',name:f.name};S.style.mstart=0;save();renderMusic();note('Song added. Pick where it should start.')}catch(err){note('That file could not be read as audio.')}};
+trimR.oninput=()=>{S.style.mstart=+trimR.value;document.getElementById('trimV').textContent=fmt(+trimR.value);save();if(prevId==='up'){stopPreview();preview('up')}};
+mvol.oninput=()=>{S.style.vol=+mvol.value;save();if(curGain)curGain.gain.value=S.style.vol;if(prev)stopPreview(),renderMusic()};
+document.getElementById('mnone').onclick=()=>{S.style.music=null;save();musicStop();stopPreview();renderMusic();closeSheet();note('Music removed.')};
+
+
+/* ---------- export ---------- */
+let dl=null;
+async function getDl(){if(dl)return dl;try{dl=window.claude?await window.claude.use('downloads'):null}catch(e){dl=null}return dl}
+function browserSave(name,data){try{const b=data instanceof Blob?data:new Blob([data],{type:'application/octet-stream'}),u=URL.createObjectURL(b),a=document.createElement('a');a.href=u;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),60000);note('Saved '+name);return true}catch(e){note('Could not save the file.');return false}}
+async function saveFile(name,data){const d=await getDl();if(!d)return browserSave(name,data);
+ try{await d.save({filename:name,data});note('Saved '+name);return true}catch(err){const c=err&&err.code;note(c==='declined'?'Download cancelled.':c==='host_unavailable'?'This app cannot save files — open the page in a browser to download.':c==='too_large'?'The video is too large to save here.':'Could not save the file ('+(c||'error')+').');return false}}
+const slug=()=>(`${S.info.bride||'invite'}-${S.info.groom||''}`).replace(/[^\wऀ-ॿ]+/g,'-').replace(/^-|-$/g,'').toLowerCase()||'invite';
+const recBtn=document.getElementById('rec');
+async function preload(){needed().forEach(img);for(let k=0;k<600&&needed().some(x=>!BMP[x]&&!(IMG[x]&&IMG[x]._err));k++)await new Promise(r=>setTimeout(r,50));try{await document.fonts.ready}catch(e){}}
+let busy=null;const FPS=30;
+recBtn.onclick=async()=>{if(busy){busy.cancel=true;return}if(rec){stopRec(true);return}if(!S.cards.length)return;setPlay(false);
+ if(window.VideoEncoder&&window.VideoFrame){try{await encodeMp4();return}catch(err){done();if(err&&err.cancel){note('Video cancelled.');return}console.error(err);note('Quick export is not supported here — recording in real time instead.')}}
+ await recordRT()};
+function done(){busy=null;recBtn.textContent='Download video';ed.style.pointerEvents=''}
+async function loadMuxer(){if(window.Mp4Muxer)return;await new Promise((res,rej)=>{const s=document.createElement('script');s.src='mp4-muxer.js';s.onload=res;s.onerror=()=>{const t=document.createElement('script');t.src='https://cdn.jsdelivr.net/npm/mp4-muxer@5.2.2/build/mp4-muxer.js';t.onload=res;t.onerror=rej;document.head.appendChild(t)};document.head.appendChild(s)})}
+async function pickCodec(){for(const codec of['avc1.640028','avc1.4d0028','avc1.42002a','avc1.42001f']){try{const r=await VideoEncoder.isConfigSupported({codec,width:W,height:H,bitrate:6e6,framerate:FPS});if(r.supported)return codec}catch(e){}}return null}
+async function prepAudio(){const m=S.style.music;let buf,off0=0,loop=false;if(m.kind==='upload'){if(!upBuf)throw new Error('no upload');buf=upBuf;off0=S.style.mstart||0;loop=true}else{note('Composing music…');buf=await trackBuf(m.id)}
+ const len=Math.ceil(total*48000),off=new OfflineAudioContext(2,len,48000),src=off.createBufferSource(),g=off.createGain(),v=S.style.vol??.8;src.buffer=buf;src.loop=loop;g.gain.setValueAtTime(v,0);g.gain.setValueAtTime(v,Math.max(0,total-2));g.gain.linearRampToValueAtTime(0,total);src.connect(g);g.connect(off.destination);src.start(0,off0%buf.duration);const out=await off.startRendering();
+ for(const[codec,mux]of[['mp4a.40.2','aac'],['opus','opus']]){try{const r=await AudioEncoder.isConfigSupported({codec,sampleRate:48000,numberOfChannels:2,bitrate:128000});if(r.supported)return{out,codec,mux}}catch(e){}}throw new Error('no audio codec')}
+async function encodeMp4(){await preload();await loadMuxer();const codec=await pickCodec();if(!codec)throw new Error('no avc encoder');
+ let aud=null;if(S.style.music&&(S.style.music.kind==='track'||upBuf)&&window.AudioEncoder&&window.AudioData){try{aud=await prepAudio()}catch(e){console.warn(e);note('Music could not be added here; making the video without it.')}}
+ busy={cancel:false};recBtn.textContent='Cancel';ed.style.pointerEvents='none';note('Making your video… 0%');
+ const M=window.Mp4Muxer,muxer=new M.Muxer({target:new M.ArrayBufferTarget(),video:{codec:'avc',width:W,height:H,frameRate:FPS},audio:aud?{codec:aud.mux,numberOfChannels:2,sampleRate:48000}:undefined,fastStart:'in-memory',firstTimestampBehavior:'offset'});
+ let encErr=null;const ve=new VideoEncoder({output:(c,m)=>muxer.addVideoChunk(c,m),error:e=>encErr=e});ve.configure({codec,width:W,height:H,bitrate:6e6,framerate:FPS,avc:{format:'avc'}});
+ if(aud){const ae=new AudioEncoder({output:(c,m)=>muxer.addAudioChunk(c,m),error:e=>encErr=e});ae.configure({codec:aud.codec,sampleRate:48000,numberOfChannels:2,bitrate:128000});
+  const A=aud.out.getChannelData(0),B=aud.out.getChannelData(1),K=4800;for(let i=0;i<A.length;i+=K){const n=Math.min(K,A.length-i),d=new Float32Array(n*2);d.set(A.subarray(i,i+n),0);d.set(B.subarray(i,i+n),n);const ad=new AudioData({format:'f32-planar',sampleRate:48000,numberOfFrames:n,numberOfChannels:2,timestamp:Math.round(i/48*1000),data:d});ae.encode(ad);ad.close()}await ae.flush();ae.close()}
+ const oc=document.createElement('canvas');oc.width=W;oc.height=H;const c=oc.getContext('2d'),N=Math.round(total*FPS);
+ for(let f=0;f<N;f++){if(busy.cancel){try{ve.close()}catch(e){}throw{cancel:true}}if(encErr)throw encErr;
+  render(c,Math.min(f/FPS,total-.001));const fr=new VideoFrame(oc,{timestamp:Math.round(f*1e6/FPS),duration:Math.round(1e6/FPS)});ve.encode(fr,{keyFrame:f%(FPS*2)===0});fr.close();
+  while(ve.encodeQueueSize>6)await new Promise(r=>setTimeout(r,4));
+  if(f%15===0){note(`Making your video… ${Math.round(f/N*100)}%`);await new Promise(r=>setTimeout(r,0))}}
+ await ve.flush();ve.close();if(encErr)throw encErr;muxer.finalize();const blob=new Blob([muxer.target.buffer],{type:'video/mp4'});done();
+ note('Video ready ('+(blob.size/1048576).toFixed(1)+' MB) — saving…');await saveFile(`${slug()}-invitation.mp4`,blob)}
+async function recordRT(){
+ if(!window.MediaRecorder||!cv.captureStream){note('This browser cannot record video. Use Chrome, Edge or a recent Safari — or use Full screen and screen-record it.');return}
+ await preload();
+ const stream=cv.captureStream(30);
+ let recDest=null;if(S.style.music){try{ac();recDest=actx.createMediaStreamDestination();mOut.connect(recDest);recDest.stream.getAudioTracks().forEach(t=>stream.addTrack(t))}catch(e){note('Music could not be added; recording without it.')}}
+ const types=['video/mp4;codecs=avc1.42E01E,mp4a.40.2','video/mp4','video/webm;codecs=vp9,opus','video/webm;codecs=vp8,opus','video/webm'];const mt=types.find(t=>MediaRecorder.isTypeSupported(t))||'';
+ let r;try{r=new MediaRecorder(stream,mt?{mimeType:mt,videoBitsPerSecond:8e6}:{})}catch(e){note('Recording failed to start in this browser.');return}
+ const chunks=[];r.ondataavailable=e=>e.data.size&&chunks.push(e.data);
+ r.onstop=async()=>{const cancelled=r._cancel;rec=null;recBtn.textContent='Download video';ed.style.pointerEvents='';stream.getTracks().forEach(t=>t.stop());if(recDest)try{mOut.disconnect(recDest)}catch(e){}if(cancelled){note('Recording cancelled.');return}
+  const ext=(r.mimeType||mt).includes('mp4')?'mp4':'webm';const blob=new Blob(chunks,{type:r.mimeType||mt});await saveFile(`${slug()}-invitation.${ext}`,blob)};
+ rec=r;ed.style.pointerEvents='none';recBtn.textContent='Stop recording';Tm=0;dirty=1;r.start();setPlay(true)}
+function stopRec(cancel){if(!rec)return;rec._cancel=!!cancel;setPlay(false);try{rec.stop()}catch(e){}musicStop()}
+document.getElementById('png').onclick=async()=>{if(!S.cards.length)return;await preload();const i=Math.max(0,curIdx),o=document.createElement('canvas');o.width=1080;o.height=1920;const c=o.getContext('2d');c.scale(1.5,1.5);drawCard(c,S.cards[i],durs[i]);o.toBlob(b=>b&&saveFile(`${slug()}-${cardName(S.cards[i]).replace(/[^\w]+/g,'-').toLowerCase()}.png`,b),'image/png')};
+document.getElementById('full').onclick=()=>{const s=document.getElementById('stage');try{(s.requestFullscreen||s.webkitRequestFullscreen).call(s)?.catch?.(()=>note('Full screen is blocked here — open the page on its own to use it.'))}catch(e){note('Full screen is blocked here — open the page on its own to use it.')}};
+document.getElementById('exp').onclick=()=>saveFile(`${slug()}-design.json`,JSON.stringify(S,null,1));
+document.getElementById('imp').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;try{const d=JSON.parse(await f.text());if(!Array.isArray(d.cards))throw 0;S={info:Object.assign(sample().info,d.info),style:Object.assign(sample().style,d.style),cards:d.cards};openIdx=0;fill();save();jump(0);note('Design imported.')}catch(err){note('That file is not an Invitation Studio design.')}};
+document.getElementById('reset').onclick=()=>{undo={all:JSON.stringify(S)};S=sample();openIdx=0;fill();save();jump(0);note('Sample restored.')};
+document.addEventListener('keydown',e=>{if(e.target.closest('input,textarea,select'))return;if(e.key===' '){e.preventDefault();playBtn.click()}else if(e.key==='ArrowRight')jump(Math.min(curIdx+1,S.cards.length-1),false),setPlay(true);else if(e.key==='ArrowLeft')jump(Math.max(curIdx-1,0),false),setPlay(true)});
+
+fill();needed().forEach(img);updPill();
+const fams=['Great Vibes','Pinyon Script','Parisienne','Allura','Cormorant Garamond','Cinzel'];
+Promise.all(fams.flatMap(f=>[document.fonts.load(`40px "${f}"`),document.fonts.load(`italic 40px "${f}"`)])).catch(()=>{}).then(()=>{dirty=1});
+document.fonts&&document.fonts.addEventListener&&document.fonts.addEventListener('loadingdone',()=>{dirty=1});
+setPlay(true);requestAnimationFrame(t=>{last=t;frameLoop(t)});
+}
+</script>
+</body>
+</html>
